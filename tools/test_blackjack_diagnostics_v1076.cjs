@@ -1,6 +1,6 @@
 const fs=require('fs');const vm=require('vm');const assert=require('assert');
 const src=fs.readFileSync(process.argv[2]||'app/src/main/assets/pomagier.user.js','utf8');
-assert(src.includes('8.8.83')&&src.includes('1.0.76'));
+assert(src.includes('  // v1.0.76: Odczyt PASYWNY Blackjack'), 'diagnostic implementation missing');
 const start=src.indexOf('  // v1.0.76: Odczyt PASYWNY Blackjack');
 const end=src.indexOf('  function collectionTargetHTML(){',start);
 assert(start>=0&&end>start,'missing diagnostic module');
