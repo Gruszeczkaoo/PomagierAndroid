@@ -58,7 +58,7 @@ assert.equal(bj.stopLoss,200000,'cannot alter limits during a running session');
 ctx.settings.characterId=999;ctx.blackjackGuard();assert.equal(bj.enabled,false);
 assert.equal(bj.stopLoss,200);assert.equal(bj.takeProfit,200);assert.equal(bj.maxRounds,20);assert.equal(bj.stake,10);
 assert.equal(storage.pomagier_blackjack_auto_v1.characterId,999);
-assert(src.includes('8.8.85')&&src.includes('1.0.78'));
+assert(src.includes('function blackjackSetLimit('),'Blackjack limits must remain present');
 assert(src.includes("if(act==='bj-custom-limit')"));
 assert(renders>0);
 console.log('PASS v1.0.78: configurable -20k/-200k, 0=unlimited profit, 1000 rounds, persisted limits, UI, opt-in, non-editable while active, account isolation');
