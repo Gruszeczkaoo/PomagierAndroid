@@ -23,7 +23,7 @@ assert.equal(bj.enabled,false,'must start off even if stored settings are presen
 assert.equal(bj.stake,10,'default minimum virtual wager');
 assert(src.includes("['blackjack','🃏 Blackjack']"),'UI tab exists');
 assert(src.includes("case 'blackjack': return blackjackHTML();"),'UI routing exists');
-assert(src.includes('|| !!blackjackAuto.enabled);'),'Android background condition exists');
+assert(src.includes('|| !!blackjackAuto.enabled') && src.includes('|| !!rouletteAuto.enabled'),'Android background condition exists');
 assert(src.includes("if(act==='bj-start')"),'explicit toggle exists');
 const hand1={success:true,inProgress:true,stake:10,playerHand:[{r:5,s:0},{r:5,s:1}],dealerUpCard:{r:12,s:2},playerTotal:10};
 const hand2={...hand1,playerHand:[...hand1.playerHand,{r:11,s:2}],playerTotal:20};
