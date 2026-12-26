@@ -25,6 +25,6 @@ assert.equal(pick([card('17'),card('6')],card('4')),null,'reject unknown card');
 assert.equal(pick([card('Q'),card('Q'),card('Q'),card('Q'),card('Q')],card('4')),null,'reject five queens in single deck');
 assert.equal(pick([card(11),card(9)],card(8)).total,19);
 assert.equal(pick([card(14),card(5)],card(6)).total,16);
-assert(src.includes('8.8.84')&&src.includes('1.0.77'));
+assert(src.includes('  function blackjackOptimalDecision('),'Blackjack strategy must remain present in newer versions');
 assert(src.includes("blackjackAuto.lastDecision=null;throw new Error('nierozpoznane karty"));
 console.log('PASS v1.0.77: real API face cards, numerics, finite deck, stale suggestion guard, still no unknown card bets');
