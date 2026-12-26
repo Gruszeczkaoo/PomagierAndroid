@@ -384,6 +384,11 @@ jobs:
             python -m py_compile "$GITHUB_WORKSPACE/tools/patch_v1075.py"
             python "$GITHUB_WORKSPACE/tools/patch_v1075.py" "$PROJECT_DIR"
           fi
+          if [ -f "$GITHUB_WORKSPACE/tools/patch_v1076.py" ]; then
+            echo "Pomagier 1.0.76: passive blackjack API diagnostics"
+            python -m py_compile "$GITHUB_WORKSPACE/tools/patch_v1076.py"
+            python "$GITHUB_WORKSPACE/tools/patch_v1076.py" "$PROJECT_DIR"
+          fi
 
           VERSION="$(
             sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' \
@@ -411,6 +416,7 @@ jobs:
           node "$GITHUB_WORKSPACE/tools/test_pomagier_v1073.js" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_collection_orphan_v1074.js" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_blackjack_v1075.cjs" "app/src/main/assets/pomagier.user.js"
+          node "$GITHUB_WORKSPACE/tools/test_blackjack_diagnostics_v1076.cjs" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_league_rivals_v1066.js" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_league_history_v1067.js" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_scroll_v1062.js" "app/src/main/assets/pomagier.user.js"
