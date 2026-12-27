@@ -1,0 +1,7 @@
+# Pomagier by Don 1.0.80 / userscript 8.8.87
+- Napad na lokalny gang: aktualne wymagania i postęp całego gangu z GET special-operations. Dostawa z plecaka lub schowka przez potwierdzony endpoint deliver, ograniczona do brakującej liczby i nieulepszonych pozycji wskazanych przez serwer. Po zaspokojeniu bieżących wymagań produkcja zapasu na kolejną operację na podstawie aktualnej definicji. Nie przygotowuje ani nie startuje napadu automatycznie.
+- Warsztat: operacje > produkcja pod zysk > Narzędzia T3. Nie anuluje istniejącej produkcji. Brak surowców: pomija zadanie, nie kupuje ani nie uruchamia demontażu. Chroni zapasy przed sprzedażą i oddawaniem do kolekcji. Niepewny zapis zatrzymuje automat, wymaga ręcznego sprawdzenia.
+- Prestiż: stan punktów, bezpłatne losowanie, wcześniejsze zwycięstwa, następnie najniższy LVL. Kontynuacja po zwykłej porażce.
+- Ogród: rzeżucha, nasiona ze schowka; bez automatycznych zakupów.
+- Usunięcie zakładek i pracy w tle Ruletki, Blackjacka, Security Lab i PvP Lab; zachowana historyczna informacja o wygranych. Nie kasuje zapisów użytkownika. Nieaktywne funkcje starszych wersji pozostają w źródłach ze względu na zgodność z historią nakładek.
+- Testy lokalne sprawdzają logikę na symulowanych odpowiedziach oraz składnię; nie wykonują operacji na koncie. Kontrakt dostawy potwierdzony ręcznym zapisem z gry, pełne działanie na koncie wymaga testu po instalacji. APK budowany i podpisywany przez dotychczasowe GitHub Actions.
