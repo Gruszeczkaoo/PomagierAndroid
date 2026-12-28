@@ -14,20 +14,24 @@
     {name:'Stary telefon',qty:3,id:211},{name:'Wihajster',qty:80,id:540},
     {name:'Woda z Lichenia',qty:10,id:539}
   ]);
+  const OPS_CRAFT_IDS=Object.freeze([540,541,451,452]);
+  const OPS_CRAFT_DEFAULT=[540,541,451];
   const opsSaved=loadJSON(OPS_STOCK_KEY,{})||{};
   const opsSameCharacter=Number(opsSaved.characterId||0)===Number(settings.characterId||0);
   const opsAuto={
     characterId:Number(settings.characterId||0),enabled:!!(opsSameCharacter&&opsSaved.enabled),
+    craftIds:opsSameCharacter&&Array.isArray(opsSaved.craftIds)?OPS_CRAFT_IDS.filter(id=>opsSaved.craftIds.includes(id)):OPS_CRAFT_DEFAULT.slice(),
     jobs:opsSameCharacter&&Array.isArray(opsSaved.jobs)?opsSaved.jobs:[],
     postPending:!!(opsSameCharacter&&opsSaved.postPending),
     runtimeBusy:false,nextAt:0,lastPlan:[],lastAt:0,workshopNeeded:true,
     requirements:OPS_REQUIREMENTS,phase:'jutro',status:'AUTO wyłączone — produkcja i dostawy z posiadanych zapasów'
   };
   function opsSave(){saveJSON(OPS_STOCK_KEY,{characterId:opsAuto.characterId,enabled:opsAuto.enabled,
+    craftIds:opsAuto.craftIds,
     jobs:opsAuto.jobs.slice(-100),postPending:opsAuto.postPending});}
   function opsGuard(){
     const id=Number(settings.characterId||0);
-    if(id!==opsAuto.characterId){opsAuto.characterId=id;opsAuto.enabled=false;opsAuto.jobs=[];
+    if(id!==opsAuto.characterId){opsAuto.characterId=id;opsAuto.enabled=false;opsAuto.jobs=[];opsAuto.craftIds=OPS_CRAFT_DEFAULT.slice();
       opsAuto.lastPlan=[];opsAuto.lastAt=0;opsAuto.workshopNeeded=true;opsAuto.requirements=OPS_REQUIREMENTS;
       opsAuto.postPending=false;opsAuto.status='Zmiana postaci — włącz ręcznie';opsSave();}
   }
@@ -76,7 +80,10 @@
   }
   function opsRecipeFor(req,recipes){return (recipes||[]).find(r=>opsInt(r.result_item_id??r.resultItemId)===req.id)||null;}
   function opsTargetId(req){return req.id;}
+  function opsCraftEnabled(id){return opsAuto.craftIds.includes(Number(id));}
+  function opsToggleCraft(id){opsGuard();if(opsAuto.runtimeBusy||!OPS_CRAFT_IDS.includes(id))return;opsAuto.craftIds=opsCraftEnabled(id)?opsAuto.craftIds.filter(x=>x!==id):[...opsAuto.craftIds,id];opsAuto.lastAt=0;opsAuto.nextAt=0;opsAuto.workshopNeeded=true;opsSave();render();}
   function opsReserves(itemId){
+    if(!opsCraftEnabled(itemId))return false;
     if(!opsAuto.enabled&&!opsAuto.postPending)return false;
     return opsAuto.requirements.some(x=>x.id===Number(itemId)&&x.qty>0) ||
       (!opsAuto.lastAt&&OPS_REQUIREMENTS.some(x=>x.id===Number(itemId)));
@@ -100,11 +107,11 @@
       const backpack=opsCountInventory(inventory,itemId),melina=opsCountInventory(storage,itemId);
       const pending=entries.filter(e=>opsQueueItemId(e,recipes)===itemId).length;
       const learned=!!recipe&&collectionTargetIsLearned(recipe);
-      const canCraft=learned&&collectionTargetCanCraft(recipe)&&!hasForbiddenCoins(recipe)&&recipeCoinTypes(recipe).length===0;
+      const canCraft=opsCraftEnabled(itemId)&&learned&&collectionTargetCanCraft(recipe)&&!hasForbiddenCoins(recipe)&&recipeCoinTypes(recipe).length===0;
       return {name:req.name,itemId,required:req.qty,backpack,melina,pending,need:Math.max(0,req.qty-backpack-melina-pending),recipeId:opsInt(recipe?.id),learned,canCraft};
     });
   }
-  function opsCurrentNeed(){return !opsAuto.lastAt||Date.now()-opsAuto.lastAt>180000||opsAuto.lastPlan.some(x=>x.need>0);}
+  function opsCurrentNeed(){return !opsAuto.lastAt||Date.now()-opsAuto.lastAt>180000||opsAuto.lastPlan.some(x=>x.need>0&&opsCraftEnabled(x.itemId));}
   function opsCollectionAllowance(itemId,owned){
     const count=Math.max(0,Number(owned||0));
     if(!opsReserves(itemId))return count;
@@ -172,7 +179,7 @@
       opsAuto.lastAt=Date.now();
       const plan=opsAuto.lastPlan,all=[...cr.queue,...cr.ready];
       const used=all.length,capacity=opsInt(cr.maxQueueSize)||10;
-      const missing=plan.filter(x=>x.need>0);
+      const missing=plan.filter(x=>x.need>0&&opsCraftEnabled(x.itemId));
       const ready=missing.find(x=>x.canCraft&&x.recipeId>0&&opsIngredientsAllowed(cr.recipes.find(r=>Number(r.id)===x.recipeId)));
       // Odbieramy własne i nieprzypisane do innego automatu, wymagane produkty.
       const otherTracked=new Set([
@@ -217,11 +224,12 @@
   }
   function opsHTML(){
     opsGuard();
-    const rows=opsAuto.lastPlan.map(x=>'<tr><td class="left">'+esc(x.name)+'</td><td>'+x.required+'</td><td>'+x.backpack+'+'+x.melina+'</td><td>'+x.pending+'</td><td>'+x.need+'</td></tr>').join('');
+    const rows=opsAuto.lastPlan.filter(x=>OPS_CRAFT_IDS.includes(x.itemId)).map(x=>'<tr><td class="left">'+esc(x.name)+'</td><td>'+x.required+'</td><td>'+x.backpack+'+'+x.melina+'</td><td>'+x.pending+'</td><td>'+x.need+'</td></tr>').join('');
     return '<div class="section"><div class="section-title">Operacja specjalna — Napad na lokalny gang</div>'+
       '<div class="sub">Najpierw bieżące braki gangu, potem zapas na jutro. Bez zakupów i demontażu; napad rozpoczynasz ręcznie.</div>'+
       '<div class="simple-notice info">'+esc(opsAuto.status)+'</div><div class="helper-actions"><button data-act="ops-stock-toggle" class="'+(opsAuto.enabled?'btn-stop':'btn-main')+'">'+
       (opsAuto.enabled?'■ STOP':'▶ Włącz AUTO')+'</button><button data-act="ops-stock-check">↻ Sprawdź teraz</button>'+
       (opsAuto.postPending?'<button data-act="ops-stock-ack">Odblokuj po sprawdzeniu</button>':'')+'</div>'+
+      '<div class="helper-actions">'+OPS_CRAFT_IDS.map(id=>'<button data-act="ops-craft-'+id+'">'+(opsCraftEnabled(id)?'ON ':'OFF ')+esc(OPS_REQUIREMENTS.find(x=>x.id===id).name)+'</button>').join('')+'</div>'+
       (rows?'<div class="table-wrap"><table><thead><tr><th>Przedmiot</th><th>Cel</th><th>Mam</th><th>W kolejce</th><th>Brakuje</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+'</div>';
   }

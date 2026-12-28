@@ -19,9 +19,9 @@ def region(a,b,new,tag):
  if i<0 or j<=i:raise RuntimeError('missing region '+tag)
  s=s[:i]+new+'\n'+s[j:]
 
-one('// @version      8.8.86','// @version      8.8.87','script metadata')
-one("const VERSION = '8.8.86';","const VERSION = '8.8.87';",'script version')
-one("const ANDROID_VERSION = '1.0.79';","const ANDROID_VERSION = '1.0.80';",'android version')
+one('// @version      8.8.86','// @version      8.8.88','script metadata')
+one("const VERSION = '8.8.86';","const VERSION = '8.8.88';",'script version')
+one("const ANDROID_VERSION = '1.0.79';","const ANDROID_VERSION = '1.0.81';",'android version')
 # No new purchases or dismantling. This is a hard policy after reading persisted settings.
 one("  autoCfg.localAiCollections=false; // only dedicated Narzedzia T3 auto", """  autoCfg.localAiCollections=false; // dedicated Narzedzia T3 auto only
   // Uzytkownik sam zaopatruje automaty. Nadpisz nawet zapisane ON z 1.0.79.
@@ -328,7 +328,7 @@ p.write_text(s,'utf8')
 g=root/'app/build.gradle.kts'
 z=g.read_text('utf8')
 if z.count('versionCode = 10079')!=1 or z.count('versionName = "1.0.79"')!=1:raise RuntimeError('expected Android 1.0.79')
-g.write_text(z.replace('versionCode = 10079','versionCode = 10080').replace('versionName = "1.0.79"','versionName = "1.0.80"'),'utf8')
+g.write_text(z.replace('versionCode = 10079','versionCode = 10081').replace('versionName = "1.0.79"','versionName = "1.0.81"'),'utf8')
 r=root/'README.md'
 if r.exists(): r.write_text(r.read_text('utf8')+'\n\n## 1.0.80 / 8.8.87: Warsztat: operacje specjalne > zysk > kolekcje; rzeżucha ID3, nasiona 1034 ze schowka; bez automatycznych zakupów i demontażu; Prestiż AUTO bez kalibracji i sztucznej blokady po porażce; gry hazardowe i stare Labs ukryte i dezaktywowane. Dostawy i dynamiczne wymagania dopełnia patch_v1080_finalize.py, po potwierdzonym formacie API.\n','utf8')
 print('PASS: applied Pomagier 1.0.80 patch')

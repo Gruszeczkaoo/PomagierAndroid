@@ -11,7 +11,7 @@ def one(a,b):
 a=s.index('  // 1.0.80: priorytet produkcji: specjalna operacja')
 b=s.index('  function collectionTargetHTML(){',a)
 s=s[:a]+Path(__file__).with_name('ops_delivery_v1080.js').read_text('utf8')+'\n'+s[b:]
-one("    if(act==='ops-stock-check'){opsAuto.nextAt=0;opsTick(true);return;}","    if(act==='ops-stock-check'){opsAuto.nextAt=0;opsTick(true);return;}\n    if(act==='ops-stock-ack'){opsAcknowledge();return;}")
+one("    if(act==='ops-stock-check'){opsAuto.nextAt=0;opsTick(true);return;}","    if(act==='ops-stock-check'){opsAuto.nextAt=0;opsTick(true);return;}\n    if(act==='ops-stock-ack'){opsAcknowledge();return;}\n    if(/^ops-craft-\\d+$/.test(act)){opsToggleCraft(Number(act.slice(10)));return;}")
 one("    if(prestigeAuto.runtimeBusy) return; // wykluczenie innych cykli gdy trwa POST prestizu","    if(prestigeAuto.runtimeBusy || opsAuto.runtimeBusy || collectionTargetAuto.runtimeBusy || hustleWatch.runtimeBusy) return; // zapisujące cykle nie pracują równolegle")
 one("        !opsReserves(x.recipe.result_item_id) &&","        !opsReserves(x.recipe.result_item_id) && opsIngredientsAllowed(x.recipe) &&")
 one("    if(!target?.recipe) return false;\n\n    // Ostatnia kontrola","    if(!target?.recipe || opsNeedsWorkshop() || !opsIngredientsAllowed(target.recipe)) return false;\n\n    // Ostatnia kontrola")

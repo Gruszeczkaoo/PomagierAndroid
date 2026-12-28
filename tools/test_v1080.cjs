@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const src=fs.readFileSync(process.argv[2]||'app/src/main/assets/pomagier.user.js','utf8');
 function between(a,b){const x=src.indexOf(a),y=src.indexOf(b,x+a.length);assert(x>=0&&y>x,a);return src.slice(x,y);}
-assert(src.includes('8.8.87')&&src.includes('1.0.80'));
+assert(src.includes('8.8.88')&&src.includes('1.0.81'));
 for(const tab of ['blackjack','roulette','security','pvpLab'])assert(!src.includes("case '"+tab+"': return"),tab);
 assert(src.includes('securityLab.active=false')&&src.includes('pvpLabCfg.passiveCapture=false'));
 assert(src.includes('autoCfg.autoBuy=false;')&&src.includes('autoCfg.autoDismantle=false;')&&src.includes('autoCfg.localAiGardenAutoBuySeeds=false;'));
@@ -38,6 +38,13 @@ const store={},calls=[],ctx={settings:{characterId:1},state:{recipes:[],auto:{in
 vm.createContext(ctx);vm.runInContext(code,ctx);
 const op=vm.runInContext('opsAuto',ctx),req=vm.runInContext('OPS_REQUIREMENTS',ctx);
 assert.equal(req.length,17);assert.equal(req.find(r=>r.id===540).qty,80);
+assert.equal(ctx.opsCraftEnabled(452),false);assert.equal(ctx.opsCraftEnabled(150),false);assert.equal(ctx.opsCraftEnabled(275),false);
+assert.equal(ctx.opsCraftEnabled(540),true);assert.equal(ctx.opsCraftEnabled(541),true);assert.equal(ctx.opsCraftEnabled(451),true);
+op.enabled=true;assert.equal(ctx.opsReserves(452),false);assert.equal(ctx.opsReserves(540),true);op.enabled=false;
+const chip={id:12,result_item_id:452,is_learned:1,can_craft:1};
+assert.equal(ctx.opsPlan([chip],[],[],[],[]).find(x=>x.itemId===452).canCraft,false);
+ctx.opsToggleCraft(452);assert.equal(ctx.opsCraftEnabled(452),true);ctx.opsToggleCraft(452);
+ctx.opsToggleCraft(150);assert.equal(ctx.opsCraftEnabled(150),false);
 const recipe={id:25,result_item_id:540,item_name:'Wihajster',is_learned:1,can_craft:1};
 const mission=(qty=80,progress=0)=>({id:93,item_id:540,target_name:'Wihajster',quantity:qty,progress,type:'deliver_item'});
 const definition={id:1,name:'Napad na lokalny gang',missions:[mission()]};
