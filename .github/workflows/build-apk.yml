@@ -446,6 +446,12 @@ jobs:
             python "$GITHUB_WORKSPACE/tools/patch_v1085.py" "$PROJECT_DIR"
           fi
 
+          if [ -f "$GITHUB_WORKSPACE/tools/patch_v1086.py" ]; then
+            echo "Pomagier 1.0.86: current league opponents and hide gang archive"
+            python -m py_compile "$GITHUB_WORKSPACE/tools/patch_v1086.py"
+            python "$GITHUB_WORKSPACE/tools/patch_v1086.py" "$PROJECT_DIR"
+          fi
+
           VERSION="$(
             sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' \
               "$PROJECT_DIR/app/build.gradle.kts" | head -n 1
@@ -465,6 +471,7 @@ jobs:
           node --check app/src/main/assets/pomagier.user.js
           node "$GITHUB_WORKSPACE/tools/test_v1080.cjs" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_v1082.cjs" "app/src/main/assets/pomagier.user.js"
+          node "$GITHUB_WORKSPACE/tools/test_league_current_v1086.cjs" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_league_lab_v1060.js" "app/src/main/assets/pomagier.user.js"
           node "$GITHUB_WORKSPACE/tools/test_opponent_lab_v1061.js"
           node "$GITHUB_WORKSPACE/tools/test_opponent_style_v1064.js"

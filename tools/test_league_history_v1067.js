@@ -76,7 +76,7 @@ if(process.argv[3]){
   }
 }
 assert(!t.html().includes('WYGRANA</td><td>-351'),'no negative XP on win');
-assert(t.html().includes('ŻabkaSquad')&&t.html().includes('Bilans z rywalami'));
+assert(t.html().includes('Bilans z rywalami')&&!t.html().includes('Ostatnie mecze'));
 (async()=>{await t.sync();assert(requests.includes('/api/rivals/462/history'),'observed history GET sync');
  console.log('PASS: league v2 matches, history W/L, cancel, pending, 30min resolve, dedup, isolation, redaction, GET sync');
 })().catch(e=>{console.error(e);process.exitCode=1});

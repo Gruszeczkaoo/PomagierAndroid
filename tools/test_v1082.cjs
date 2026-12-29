@@ -112,8 +112,8 @@ function create(mode){
  assert.equal(l.leagueLabRankOpponents(records).find(x=>x.id===5).xpPerWin,0);
  assert.equal(l.leagueLabRankOpponents(records).find(x=>x.id===6).xpPerWin,null);
  l.leagueLab={individualFights:records};l.esc=String;
- assert.match(l.leagueLabV2OpponentSummary(),/<td>\+232<\/td>/);
- assert.match(l.leagueLabV2OpponentSummary(),/<td>—<\/td>/);
+ assert.match(l.leagueLabV2OpponentSummary(l.leagueLabRankOpponents(records)),/<td>\+232<\/td>/);
+ assert.match(l.leagueLabV2OpponentSummary(l.leagueLabRankOpponents(records)),/<td>—<\/td>/);
  assert(src.includes('<th>XP / wygraną</th>'));
 
  assert(src.includes('data-auto="alcoholAutoBuyMissing" type="checkbox"')&&!src.includes('data-auto="alcoholAutoBuyMissing" type="checkbox" disabled'));

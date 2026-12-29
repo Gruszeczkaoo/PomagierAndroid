@@ -35,6 +35,6 @@ accepted=f.leagueLabCapture('/api/pvp/462/summary',{success:true,attributes:{str
 assert(!accepted,'PvP leakage into league');
 const clean=f.leagueLabSanitize({token:'SECRET',authorization:'Bearer X',email:'me@example.com',league:[{name:'A'}]});
 assert(!('token' in clean) && !('authorization' in clean) && !('email' in clean));
-const html=f.leagueLabHTML();assert(html.includes('Zubereck')&&html.includes('Liga Meneli'));
+const html=f.leagueLabHTML();assert(html.includes('Liga Meneli')&&html.includes('Aktualny gang:')&&!html.includes('Ostatnie mecze'));
 assert(!html.includes('SECRET'));
 console.log('League v1.0.60 tests passed: 2 match shapes; dedup; source isolation; token redaction; UI');
