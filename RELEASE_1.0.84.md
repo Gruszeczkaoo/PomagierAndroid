@@ -1,0 +1,4 @@
+# Pomagier 1.0.84 / 8.8.91
+- Prestiż: rozpoznaje jednoznaczny HTTP 400 „Masz już wylosowanych przeciwników” jako odrzucone nowe losowanie, a nie niepewny zapis. Odczytuje stan i korzysta z istniejącej listy; jeśli odpowiedź nie zawiera listy, może odzyskać ostatnią zapisaną i niezużytą listę tego konta po potwierdzeniu aktywnego losowania przez serwer. Przy braku danych pozostaje włączony i ponawia odczyt, bez zapętlonego losowania. Weryfikacja docelowego ID nadal pozostaje po stronie gry. Nie ponawia niepotwierdzonych ataków.
+- Lista z odczytu jest odnawiana; lokalny cache nadal wymaga potwierdzenia po upływie 3 min. Eksport zawiera źródło listy, zapisane cele i stan odczytu. Zabezpieczenia punktów i komunikacji z 1.0.82/83 zachowane.
+- Pozostałe moduły bez zmian. Testy offline, bez zapytań do gry.
