@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const src=fs.readFileSync(process.argv[2]||'app/src/main/assets/pomagier.user.js','utf8');
 function between(a,b){const x=src.indexOf(a),y=src.indexOf(b,x+a.length);assert(x>=0&&y>x,a);return src.slice(x,y)}
 function create(mode){
- let pts=8,rolls=0,fights=0,reads=0;
+ let pts=mode==='LAST_POINT'?3:mode==='ZERO_AFTER_ROLL'?1:8,rolls=0,fights=0,reads=0;
  const a={enabled:true,runtimeBusy:false,allowAutoRoll:true,characterId:1,checkMinutes:5,lastCheckAt:0,actions:[],rollsToday:[],rollCandidates:[]};
  const c={Date,prestigeAuto:a,__mgSessionTemplate:true,prestigeAutoGuard(){},prestigeAutoBusyElsewhere:()=>false,pvpLabOwnId:()=>1,
  prestigeAutoSave(){},pvpLabIngestDuelStatus(){},render(){},
@@ -13,10 +13,12 @@ function create(mode){
      reads++;
      if((mode==='GET'&&reads<=2)||(mode==='GET_AFTER_ROLL'&&reads===2))throw Error('Timeout API po 25 s');
      if(mode==='ROLL_COST'&&reads===2)pts--;
+     if(mode==='UNEXPECTED_COST'&&reads===2)pts-=2;
      return {success:true,points:pts};
    }
    if(path.endsWith('/roll-opponents')){
      rolls++;
+     if(['LAST_POINT','ZERO_AFTER_ROLL','REPEATED_COST'].includes(mode))pts--;
      assert.equal(opt.body.usePremium,false);
      if(mode==='ROLL')throw Error('Timeout API po 25 s');
      return {success:true,opponents:[{id:2,level:5,history:{wins:3},expectedGain:2}]};
@@ -50,7 +52,13 @@ function create(mode){
  await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().rolls,1);assert.equal(t.counts().fights,0);
  t=create('FIGHT');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,false);assert.equal(t.a.pendingOperation.kind,'fight');assert.match(t.a.status,/POST ataku/);
  await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().fights,1);
- t=create('ROLL_COST');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,false);assert.equal(t.counts().fights,0);
+ t=create('ROLL_COST');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,true);assert.equal(t.counts().fights,7);assert.equal(t.counts().pts,0);
+ t=create('REPEATED_COST');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,true);assert.equal(t.counts().fights,4);assert.equal(t.counts().rolls,4);assert.equal(t.counts().pts,0);
+ t=create('LAST_POINT');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,true);assert.equal(t.counts().fights,1);assert.equal(t.counts().rolls,1);assert.equal(t.counts().pts,1);assert.match(t.a.status,/Pozostał 1 punkt/);
+ // A manually acquired fresh list may still be used with the final point.
+ t.a.rollCandidates=[{id:2,level:5,history:{wins:3},expectedGain:2}];await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().fights,2);assert.equal(t.counts().pts,0);
+ t=create('ZERO_AFTER_ROLL');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,true);assert.equal(t.counts().fights,0);assert.equal(t.counts().rolls,1);assert.equal(t.counts().pts,0);
+ t=create('UNEXPECTED_COST');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,false);assert.equal(t.counts().fights,0);assert.match(t.a.status,/spadł o 2/);
  t=create('GET');t.a.enabled=false;await t.c.prestigeAutoRefreshTargets();assert.equal(t.counts().rolls,0);assert.equal(t.counts().fights,0);
  t=create('NONE');await t.c.prestigeAutoRefreshTargets();assert.equal(t.counts().fights,8);
  const l={};vm.createContext(l);
@@ -63,5 +71,5 @@ function create(mode){
  const result=l.leagueLabRankOpponents(records);
  assert.equal(result[0].id,1);assert.equal(result[0].attackWins,5);assert.equal(result[0].defenseLosses,1);assert.equal(result[0].label,'Polecany');assert.equal(result[0].rate,100);
  assert.equal(result.find(x=>x.id===2).label,'Unikaj');assert.equal(result.find(x=>x.id===3).label,'Za mało ataków');assert(!result.some(x=>x.id===4));
- console.log('PASS 1.0.82: transient GET retry, confirmed roll verification, uncertain roll/fight stop, manual button, league ranking attack/defense separation');
+ console.log('PASS 1.0.83: one-point drop accepted, repeated one-point rolls, last-point protection, unexpected drop stop, GET retry, uncertain POST stop, league ranking');
 })().catch(e=>{console.error(e);process.exit(1)});

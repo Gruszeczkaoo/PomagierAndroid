@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const src=fs.readFileSync(process.argv[2]||'app/src/main/assets/pomagier.user.js','utf8');
 function between(a,b){const x=src.indexOf(a),y=src.indexOf(b,x+a.length);assert(x>=0&&y>x,a);return src.slice(x,y);}
-assert(src.includes('8.8.89')&&src.includes('1.0.82'));
+assert(src.includes('8.8.90')&&src.includes('1.0.83'));
 for(const tab of ['blackjack','roulette','security','pvpLab'])assert(!src.includes("case '"+tab+"': return"),tab);
 assert(src.includes('securityLab.active=false')&&src.includes('pvpLabCfg.passiveCapture=false'));
 assert(src.includes('autoCfg.autoBuy=false;')&&src.includes('autoCfg.autoDismantle=false;')&&src.includes('autoCfg.localAiGardenAutoBuySeeds=false;'));
