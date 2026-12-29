@@ -1,0 +1,67 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(process.argv[2]||'app/src/main/assets/pomagier.user.js','utf8');
+function between(a,b){const x=src.indexOf(a),y=src.indexOf(b,x+a.length);assert(x>=0&&y>x,a);return src.slice(x,y)}
+function create(mode){
+ let pts=8,rolls=0,fights=0,reads=0;
+ const a={enabled:true,runtimeBusy:false,allowAutoRoll:true,characterId:1,checkMinutes:5,lastCheckAt:0,actions:[],rollsToday:[],rollCandidates:[]};
+ const c={Date,prestigeAuto:a,__mgSessionTemplate:true,prestigeAutoGuard(){},prestigeAutoBusyElsewhere:()=>false,pvpLabOwnId:()=>1,
+ prestigeAutoSave(){},pvpLabIngestDuelStatus(){},render(){},
+ prestigeAutoStop(m){a.enabled=false;a.retryAt=0;a.status=m;},prestigeAutoCandidates:()=>a.rollCandidates,
+ prestigeAutoObserve(kind,data){if(kind==='duel_roll')a.rollCandidates=data.opponents;else a.rollCandidates=[];},
+ apiActive:async(path,opt={})=>{
+   if(path.endsWith('/status')){
+     reads++;
+     if((mode==='GET'&&reads<=2)||(mode==='GET_AFTER_ROLL'&&reads===2))throw Error('Timeout API po 25 s');
+     if(mode==='ROLL_COST'&&reads===2)pts--;
+     return {success:true,points:pts};
+   }
+   if(path.endsWith('/roll-opponents')){
+     rolls++;
+     assert.equal(opt.body.usePremium,false);
+     if(mode==='ROLL')throw Error('Timeout API po 25 s');
+     return {success:true,opponents:[{id:2,level:5,history:{wins:3},expectedGain:2}]};
+   }
+   if(path.endsWith('/fight')){
+     fights++;
+     if(mode==='FIGHT')throw Error('Timeout API po 25 s');
+     pts--;
+     return {success:true,won:true,battleId:'test_'+fights};
+   }
+   throw Error(path);
+ }};
+ vm.createContext(c);
+ vm.runInContext(between('  function prestigeAutoChoose(candidates){','  function prestigeAutoBusyElsewhere(){')+
+ between('  function prestigeAutoPoints(d){','  function prestigeAutoServerReady(d){')+
+ between('  async function prestigeAutoMaybeRoll(cid,before){','  function prestigeAutoStop(status){')+
+ between('  async function prestigeAutoCycle({manual=false}={}){','  function prestigeAutoHTML(){'),c);
+ return {c,a,counts:()=>({reads,rolls,fights,pts})};
+}
+(async()=>{
+ let t=create('GET');
+ await t.c.prestigeAutoCycle({manual:true});
+ assert.equal(t.a.enabled,true);assert.equal(t.a.pendingOperation,undefined);assert.equal(t.counts().fights,0);assert(t.a.retryAt>=Date.now()+29000);
+ assert.match(t.a.status,/GET punktów.*Timeout API/);assert(!t.c.prestigeAutoDue());
+ await t.c.prestigeAutoCycle({manual:true});assert(t.a.retryAt>=Date.now()+59000);assert.equal(t.a.enabled,true);
+ await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().fights,8);assert.equal(t.a.enabled,true);
+ t=create('GET_AFTER_ROLL');await t.c.prestigeAutoCycle({manual:true});
+ assert.equal(t.a.enabled,true);assert.equal(t.a.pendingOperation,null);assert.equal(t.a.rollVerifyBefore,8);assert.equal(t.counts().rolls,1);assert.equal(t.counts().fights,0);
+ await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().fights,8);assert.equal(t.counts().rolls,8);assert.equal(t.a.rollVerifyBefore,null);
+ t=create('ROLL');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,false);assert.equal(t.a.pendingOperation.kind,'roll');assert.match(t.a.status,/POST losowania/);
+ await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().rolls,1);assert.equal(t.counts().fights,0);
+ t=create('FIGHT');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,false);assert.equal(t.a.pendingOperation.kind,'fight');assert.match(t.a.status,/POST ataku/);
+ await t.c.prestigeAutoCycle({manual:true});assert.equal(t.counts().fights,1);
+ t=create('ROLL_COST');await t.c.prestigeAutoCycle({manual:true});assert.equal(t.a.enabled,false);assert.equal(t.counts().fights,0);
+ t=create('GET');t.a.enabled=false;await t.c.prestigeAutoRefreshTargets();assert.equal(t.counts().rolls,0);assert.equal(t.counts().fights,0);
+ t=create('NONE');await t.c.prestigeAutoRefreshTargets();assert.equal(t.counts().fights,8);
+ const l={};vm.createContext(l);
+ vm.runInContext(between('  function leagueLabRankOpponents(','  function leagueLabSave(){'),l);
+ const records=[];
+ function add(id,won,direction,at,state='resolved',battleId=String(records.length)){records.push({opponentId:id,opponent:'Gracz '+id,won,direction,at,state,battleId,leagueXpChange:won?10:-12});}
+ for(let i=0;i<5;i++)add(1,true,'attack',100+i);
+ add(1,false,'defense',200);add(2,false,'attack',100);add(2,false,'attack',101);add(2,true,'attack',102);
+ add(3,true,'defense',110);add(4,true,'attack',110,'pending');add(1,true,'attack',104,'resolved','4');
+ const result=l.leagueLabRankOpponents(records);
+ assert.equal(result[0].id,1);assert.equal(result[0].attackWins,5);assert.equal(result[0].defenseLosses,1);assert.equal(result[0].label,'Polecany');assert.equal(result[0].rate,100);
+ assert.equal(result.find(x=>x.id===2).label,'Unikaj');assert.equal(result.find(x=>x.id===3).label,'Za mało ataków');assert(!result.some(x=>x.id===4));
+ console.log('PASS 1.0.82: transient GET retry, confirmed roll verification, uncertain roll/fight stop, manual button, league ranking attack/defense separation');
+})().catch(e=>{console.error(e);process.exit(1)});

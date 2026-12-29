@@ -1,0 +1,5 @@
+# Pomagier 1.0.82 / 8.8.89
+- Prestiż: timeout odczytu GET nie wyłącza automatu; ponawianie po 30–300 s. Faza API i czas następnej próby widoczne w panelu. Niepotwierdzone POST są zapisywane i wymagają sprawdzenia historii przed wznowieniem. Po zatwierdzonym losowaniu sprawdzane są punkty także po awarii ponownego odczytu. Przycisk Sprawdź teraz uruchamia cykl, gdy AUTO jest włączone, a gdy jest wyłączone, wykonuje tylko odczyt. Włączenie i zatrzymanie synchronizuje pracę w tle; zadanie prestiżu ma priorytet przed nowym cyklem warsztatu, bez równoległych operacji.
+- Liga Meneli: historyczny ranking ataków z oddzielną obroną, procent wygranych, ostatnie pięć ataków z podwójną wagą, bilans XP. Mniej niż 3 ataki oznacza niewystarczające dane. Automatyczna synchronizacja odczytu jak wcześniej, do 1200 zapisanych pojedynków; aktualna dostępność rywali nie jest gwarantowana. Bez automatycznych walk ligi.
+- Bez nowych zakupów, demontażu ani zmian produkcji operacji 1.0.81.
+- Testy offline, bez zapytań do gry.
